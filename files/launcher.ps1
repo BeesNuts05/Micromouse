@@ -48,7 +48,7 @@ if ($repo -and $env:MM_NO_UPDATE -ne '1') {
             $n = 0; $kept = 0
             Get-ChildItem -LiteralPath $src -Recurse -File -Force | ForEach-Object {
                 $rel = $_.FullName.Substring($src.Length).TrimStart('\')
-                if ($rel -ieq 'Micromouse.bat') { return }                 # it's running right now; it never needs to change
+                if (-not ($rel -like 'files\*')) { return }                # only the app's files (not the phone site, README, or the running .bat)
                 $dst = Join-Path $Root $rel
                 $isSetting = ($_.Name -like 'settings*.h') -or ($keepNames -contains $_.Name)
                 if ($isSetting -and (Test-Path -LiteralPath $dst)) { $kept++; return }   # keep your own settings
