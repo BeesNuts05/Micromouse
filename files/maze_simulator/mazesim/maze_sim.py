@@ -62,6 +62,15 @@ COL = dict(bg="#101010", floor="#000000", wall="#e0262b", open="#1f9d3a",
 
 
 # ===================================================================== MAZE
+
+SAC_MSG = ("Windows Smart App Control blocked the simulator program that was just built (it isn't digitally signed, "
+           "so Windows won't run it). Fix: Windows Security > App & browser control > Smart App Control settings > Off. "
+           "Everything else (real mouse over Bluetooth/USB, Demo) still works.")
+
+
+def blocked_by_windows(e):
+    return getattr(e, "winerror", None) in (4551, 1260) or "Application Control" in str(e)
+
 class Maze:
     """Cells are (i, j): i = column 0..W-1 left->right, j = row 0..H-1 bottom->top.
     hw: horizontal wall segments (i, j) = line y=j, spanning column i  (j in 0..H)
@@ -466,7 +475,9 @@ class FirmwareSource(Source):
                                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
                                              creationflags=flags)
             except OSError as e:
-                self.status(f"Could not start the firmware: {e}"); break
+                self.status(SAC_MSG if blocked_by_windows(e) else f"Could not start the firmware: {e}")
+                if blocked_by_windows(e): self.serial_q.put(("err", SAC_MSG))
+                break
             self.serial_q.put(("clear", ""))
             threading.Thread(target=self._pump, args=(self.proc,), daemon=True).start()
             self.status("Firmware running (simulated ESP32-S3)")

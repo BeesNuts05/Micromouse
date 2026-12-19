@@ -283,9 +283,16 @@ class FirmwareSimSource(Source):
         else:
             self.status(f"Firmware sim: UDP port {self.VIEW_PORT} busy ({err}) - is another sensor window open?"); return
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        self.proc = subprocess.Popen([res, "--maze", maze_path, "--viewer-port", str(self.VIEW_PORT), "--cmd-port", str(self.CMD_PORT),
-                                      "--speed", "1", "--vbat", "7.8"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                     stdin=subprocess.DEVNULL, text=True, bufsize=1, creationflags=flags)
+        try:
+            self.proc = subprocess.Popen([res, "--maze", maze_path, "--viewer-port", str(self.VIEW_PORT), "--cmd-port", str(self.CMD_PORT),
+                                          "--speed", "1", "--vbat", "7.8"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                         stdin=subprocess.DEVNULL, text=True, bufsize=1, creationflags=flags)
+        except OSError as e:
+            blocked = getattr(e, "winerror", None) in (4551, 1260) or "Application Control" in str(e)
+            self.status("Windows Smart App Control blocked the simulator program (it isn't digitally signed). Fix: Windows Security > "
+                        "App & browser control > Smart App Control settings > Off. The real mouse still works." if blocked
+                        else f"Firmware sim: couldn't start it: {e}")
+            return
         threading.Thread(target=self._drain_udp, daemon=True).start()
         self.status("Firmware sim: running micromouse_sensor_test.ino (real sketch, simulated hardware)")
         time.sleep(0.3); self.send_maze(); self.send_pose()
