@@ -10,6 +10,10 @@ ONU IEEE Micromouse: maze simulator, firmware simulator, maze builder and sensor
 
 After that, use the desktop icon.
 
+## On your phone
+
+Open **https://beesnuts05.github.io/Micromouse/** - maze simulator, maze builder, sensor & motor test over Bluetooth, and the encoder calculator. Tap Share → *Add to Home Screen* to use it like an app. iPhone: Bluetooth needs the free **Bluefy** browser. Android: Chrome.
+
 ## Updates
 
 Every time it opens, the app checks this repo and installs anything new by itself. Your own `settings*.h` files, sketches and mazes are kept.

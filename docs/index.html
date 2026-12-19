@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Micromouse</title>
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Micromouse">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f3f5f9; --side:#14213d; --side2:#1f2f52; --panel:#fff; --panel2:#f7f9fc; --line:#e1e6ef;
+  --fg:#111827; --dim:#5b6577; --ok:#0f9d6b; --bad:#dc2626; --warn:#b7791f;
+  --maze:#0ea5e9; --builder:#8b5cf6; --test:#10b981; --enc:#ec4899;
+  --acc:var(--maze);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--side);color:#fff;
+  padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:10px}
+header .logo{color:#ffb020;font-size:22px}
+header h1{font-size:17px;margin:0;font-weight:700}
+header .sub{font-size:11px;color:#9fb0cf}
+header .page{margin-left:auto;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--acc)}
+main{padding:12px 12px calc(84px + var(--safe-b));max-width:760px;margin:0 auto}
+section.page{display:none} section.page.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;
+  padding:14px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 10px}
+.title{font-size:22px;font-weight:800;margin:4px 2px 2px}
+.bar{width:56px;height:4px;border-radius:2px;background:var(--acc);margin:4px 2px 8px}
+.lead{color:var(--dim);font-size:13px;margin:0 2px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row label{font-size:13px;color:var(--dim);min-width:84px}
+select,input[type=number],input[type=text]{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel2);color:var(--fg);min-width:0}
+select{flex:1}
+input[type=number]{width:84px}
+button{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:10px;padding:10px 14px;background:#eef2f8;color:var(--fg);
+  touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{filter:brightness(.92);transform:translateY(1px)}
+button.main{background:var(--acc);color:#fff}
+button.danger{background:#dc2626;color:#fff}
+button.sm{padding:7px 10px;font-size:13px}
+button:disabled{opacity:.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grid4 button{padding:10px 4px;font-size:13px;white-space:nowrap}
+canvas{display:block;width:100%;touch-action:none;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stat{background:var(--panel2);border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:11px;color:var(--dim)}
+.note{font-size:12px;color:var(--dim);margin-top:8px}
+.seg{display:flex;background:#eef2f8;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;background:transparent;padding:8px 6px;font-size:13px}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + var(--safe-b))}
+nav button{background:transparent;padding:4px 2px;font-size:11px;color:var(--dim);font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav .chip{width:34px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;opacity:.55}
+nav button.on{color:var(--fg)} nav button.on .chip{opacity:1;transform:scale(1.06)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:#dcfce7;color:#166534}.pill.bad{background:#fee2e2;color:#991b1b}.pill.dim{background:#eef2f8;color:var(--dim)}
+.sens{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.sens div{background:var(--panel2);border-radius:10px;padding:6px 8px}
+.sens div.wall{background:#dcfce7}
+.sens span{font-size:11px;color:var(--dim);display:block}.sens b{font-size:17px}
+.log{background:#0f172a;color:#e2e8f0;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;padding:8px;
+  height:130px;overflow:auto;white-space:pre-wrap;margin-top:8px}
+.btns span{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:7px;background:#eef2f8;
+  font-size:12px;font-weight:700;margin:2px;color:var(--dim)}
+.btns span.on{background:var(--test);color:#fff}
+table.res{width:100%;border-collapse:collapse;font-size:14px}
+table.res td{padding:6px 2px;border-bottom:1px solid var(--line)}
+table.res td:nth-child(2){text-align:right;font-weight:700;color:var(--ok)}
+table.res td:nth-child(3){text-align:right;color:var(--dim);font-size:12px;padding-left:8px}
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%);background:#111827;color:#fff;
+  padding:9px 14px;border-radius:10px;font-size:13px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.on{opacity:.95}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">◆</div>
+  <div><h1>Micromouse</h1><div class="sub">ONU IEEE · phone edition</div></div>
+  <div class="page" id="pageName">Maze</div>
+</header>
+
+<main>
+<!-- ============================================================ MAZE SIM -->
+<section class="page on" id="p-maze">
+  <div class="title">Maze simulator</div><div class="bar"></div>
+  <p class="lead">Watch the mouse explore a maze, then do the speed run. Same algorithms as the firmware.</p>
+  <div class="card">
+    <div class="row"><label>Maze</label><select id="mzSel"></select></div>
+    <div class="row"><label>Algorithm</label><select id="algSel">
+      <option value="flood">Flood fill</option>
+      <option value="left">Left-hand wall follower</option>
+      <option value="right">Right-hand wall follower</option>
+      <option value="random">Random explorer</option>
+    </select></div>
+    <div class="row"><label>Speed</label>
+      <div class="seg" id="spdSeg" style="flex:1"><button data-v="1">1×</button><button data-v="4" class="on">4×</button><button data-v="16">16×</button><button data-v="64">64×</button></div>
+    </div>
+  </div>
+  <div class="card" style="padding:10px">
+    <canvas id="mzCv"></canvas>
+    <div class="legend"><span><i style="background:#ef4444"></i>wall it found</span><span><i style="background:#94a3b8"></i>wall not seen yet</span>
+      <span><i style="background:#22c55e"></i>goal</span><span><i style="background:#f59e0b"></i>speed-run route</span></div>
+    <div class="grid3" style="margin-top:10px">
+      <button class="main" id="bSearch">▶ Search</button>
+      <button id="bRun" disabled>⚡ Speed run</button>
+      <button id="bReset">↺ Reset</button>
+    </div>
+    <div class="row" style="margin-top:8px"><label style="min-width:0"><input type="checkbox" id="chkNums"> flood numbers</label>
+      <label style="min-width:0;margin-left:auto"><input type="checkbox" id="chkReal" checked> show whole maze</label></div>
+    <div class="stats"><div class="stat"><b id="stCells">0</b><span>cells driven</span></div>
+      <div class="stat"><b id="stTime">0.0 s</b><span>mouse time</span></div>
+      <div class="stat"><b id="stState">ready</b><span>status</span></div></div>
+  </div>
+  <div class="card">
+    <h2>Run settings</h2>
+    <div class="row"><label>Search speed</label><input type="number" id="vSearch" value="100" min="20" max="2000"> <span class="note" style="margin:0">mm/s</span></div>
+    <div class="row"><label>Speed run</label><input type="number" id="vRun" value="400" min="50" max="4000"> <span class="note" style="margin:0">mm/s</span></div>
+    <p class="note">Defaults match SLOW_RUN_SPEED / SPEED_RUN_SPEED in settings_maze.h. Speed 4× just plays it faster; "mouse time" is the real time.</p>
+  </div>
+</section>
+
+<!-- ============================================================ BUILDER -->
+<section class="page" id="p-builder">
+  <div class="title">Maze builder</div><div class="bar"></div>
+  <p class="lead">Tap a line to add or remove a wall. Mazes save on this phone and show up in the simulator.</p>
+  <div class="card">
+    <div class="row"><label>Name</label><input type="text" id="bName" value="my_maze" style="flex:1"></div>
+    <div class="row"><label>Size</label><input type="number" id="bW" value="16" min="2" max="32"> × <input type="number" id="bH" value="16" min="2" max="32"></div>
+    <div class="grid3"><button id="bNewRand">Random</button><button id="bNewEmpty">Empty</button><button id="bNewFull">All walls</button></div>
+  </div>
+  <div class="card" style="padding:10px">
+    <div class="seg" id="toolSeg" style="margin-bottom:8px"><button data-v="wall" class="on">Walls</button><button data-v="start">Start</button><button data-v="goal">Goal</button></div>
+    <canvas id="bCv"></canvas>
+    <div class="note" id="bInfo"></div>
+    <div class="grid3" style="margin-top:10px">
+      <button class="main" id="bSave">💾 Save</button>
+      <button id="bSim">▶ Simulate</button>
+      <button id="bShare">⇪ Share .json</button>
+    </div>
+    <div class="row" style="margin-top:6px"><button class="sm" id="bLoadFile">Open .json…</button><button class="sm" id="bDel">Delete saved…</button>
+      <input type="file" id="fileIn" accept=".json,application/json" hidden></div>
+  </div>
+</section>
+
+<!-- ============================================================ SENSOR TEST -->
+<section class="page" id="p-test">
+  <div class="title">Sensor & motor test</div><div class="bar"></div>
+  <p class="lead">Connects straight to the mouse over Bluetooth (flash micromouse_sensor_test first). No PC needed.</p>
+  <div class="card">
+    <div class="row">
+      <button class="main" id="bConnect">🔗 Connect to Micromouse</button>
+      <button id="bFake">Try without mouse</button>
+      <span id="connPill" class="pill dim">not connected</span>
+    </div>
+    <div class="note" id="bleNote"></div>
+  </div>
+  <div class="card" style="padding:10px">
+    <canvas id="tCv"></canvas>
+    <div class="sens" id="sensBox"></div>
+    <div class="stats">
+      <div class="stat"><b id="tEnc">0 / 0</b><span>encoders L / R</span></div>
+      <div class="stat"><b id="tSpd">0 / 0</b><span>mm/s L / R</span></div>
+      <div class="stat"><b id="tBat">–</b><span>battery V</span></div>
+    </div>
+    <div class="btns" id="btnBox" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>Motors <span class="note">(lift the wheels!)</span></h2>
+    <div class="row"><label>Duty</label><input type="range" id="duty" min="10" max="100" value="30" style="flex:1"><b id="dutyV">30%</b></div>
+    <div class="grid4">
+      <button class="hold" data-l="1" data-r="1">▲ Fwd</button><button class="hold" data-l="-1" data-r="-1">▼ Back</button>
+      <button class="hold" data-l="-1" data-r="1">↺ Spin</button><button class="hold" data-l="1" data-r="-1">Spin ↻</button>
+    </div>
+    <p class="note">Hold a button to drive, let go to stop.</p>
+    <div class="grid3" style="margin-top:6px"><button class="danger" id="bStop">■ STOP</button><button id="bFan">Fan 40%</button><button id="bZero">Zero enc</button></div>
+    <h2 style="margin-top:14px">Turn test <span class="note">(on the floor)</span></h2>
+    <div class="grid4"><button data-t="-90">↺ 90°</button><button data-t="90">90° ↻</button><button data-t="180">↻ 180°</button><button data-t="360">↻ 360°</button></div>
+    <div class="note" id="turnRes">Turns by encoder counts using TRACK_MM, then shows what the encoders measured. Short → bigger TRACK_MM, long → smaller.</div>
+    <div class="log" id="log"></div>
+  </div>
+</section>
+
+<!-- ============================================================ ENCODER -->
+<section class="page" id="p-enc">
+  <div class="title">Encoder calculator</div><div class="bar"></div>
+  <p class="lead">×4 quadrature: every edge on both A and B counts. Defaults match settings_drive.h.</p>
+  <div class="card">
+    <div class="row"><label>Encoder PPR</label><input type="number" id="ePPR" value="7"></div>
+    <div class="row"><label>Count mode</label><input type="number" id="eX" value="4"></div>
+    <div class="row"><label>Gear ratio</label><input type="number" id="eG" value="100"></div>
+    <div class="row"><label>Wheel Ø mm</label><input type="number" id="eD" value="36"></div>
+    <div class="row"><label>Track mm</label><input type="number" id="eT" value="82"></div>
+    <div class="row"><label>Cell mm</label><input type="number" id="eC" value="180"></div>
+  </div>
+  <div class="card"><h2>Results</h2><table class="res" id="eRes"></table></div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-p="maze" class="on"><span class="chip" style="background:var(--maze)">▦</span>Maze</button>
+  <button data-p="builder"><span class="chip" style="background:var(--builder)">✎</span>Builder</button>
+  <button data-p="test"><span class="chip" style="background:var(--test)">◎</span>Test</button>
+  <button data-p="enc"><span class="chip" style="background:var(--enc)">#</span>Encoder</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const REPO = "BeesNuts05/Micromouse", BRANCH = "main";
+const MAZE_DIR = "files/maze_simulator/mazesim/mazes";
+const $ = id => document.getElementById(id);
+const DX = [0, 1, 0, -1], DY = [1, 0, -1, 0], DIRC = "NESW";
+const BOT = { W: 90.16, front: 69.6, back: -49.2 };     // from the CAD, mm from the axle
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2200); }
+
+// ---------------------------------------------------------------- pages
+const PAGES = { maze: ["Maze", "--maze"], builder: ["Builder", "--builder"], test: ["Test", "--test"], enc: ["Encoder", "--enc"] };
+function showPage(p) {
+  document.querySelectorAll("section.page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.documentElement.style.setProperty("--acc", `var(${PAGES[p][1]})`);
+  $("pageName").textContent = PAGES[p][0];
+  try { localStorage.setItem("mm_page", p); } catch (e) {}
+  requestAnimationFrame(() => { if (p === "maze") drawMaze(); if (p === "builder") drawBuilder(); if (p === "test") drawTest(); });
+}
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => showPage(b.dataset.p));
+
+// ---------------------------------------------------------------- maze model (same file format as the PC)
+class Maze {
+  constructor(w = 16, h = 16, cell = 180) { this.w = w; this.h = h; this.cell = cell; this.hw = new Set(); this.vw = new Set();
+    this.start = [0, 0]; this.startDir = "N"; this.goal = []; this.name = `${w}x${h}`; this.border(); }
+  border() { for (let i = 0; i < this.w; i++) { this.hw.add(i + "," + 0); this.hw.add(i + "," + this.h); }
+             for (let j = 0; j < this.h; j++) { this.vw.add(0 + "," + j); this.vw.add(this.w + "," + j); } }
+  defaultGoal() { const cx = this.w >> 1, cy = this.h >> 1;
+    this.goal = (this.w % 2 === 0 && this.h % 2 === 0) ? [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]] : [[cx, cy]]; }
+  key(i, j, d) { return d === 0 ? ["h", i, j + 1] : d === 2 ? ["h", i, j] : d === 1 ? ["v", i + 1, j] : ["v", i, j]; }
+  wall(i, j, d) { const [t, a, b] = this.key(i, j, d); return (t === "h" ? this.hw : this.vw).has(a + "," + b); }
+  setWall(i, j, d, on) { const [t, a, b] = this.key(i, j, d); const s = t === "h" ? this.hw : this.vw; on ? s.add(a + "," + b) : s.delete(a + "," + b); }
+  inB(i, j) { return i >= 0 && j >= 0 && i < this.w && j < this.h; }
+  isGoal(i, j) { return this.goal.some(g => g[0] === i && g[1] === j); }
+  toJSON() { const L = s => [...s].map(k => k.split(",").map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return { name: this.name, width: this.w, height: this.h, cell_mm: this.cell, start: this.start, start_dir: this.startDir,
+             goal: this.goal.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), walls_h: L(this.hw), walls_v: L(this.vw) }; }
+  static from(d) { const m = new Maze(+d.width, +d.height, +(d.cell_mm || 180)); m.hw = new Set((d.walls_h || []).map(k => k.join(",")));
+    m.vw = new Set((d.walls_v || []).map(k => k.join(","))); m.start = d.start || [0, 0]; m.startDir = d.start_dir || "N";
+    m.goal = d.goal || []; m.name = d.name || "maze"; if (!m.goal.length) m.defaultGoal(); return m; }
+  static random(w, h, loops = 0.08, seed) {
+    let s = seed ?? (Math.random() * 1e9 | 0); const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    const m = new Maze(w, h); m.defaultGoal();
+    for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) for (let d = 0; d < 4; d++) m.setWall(i, j, d, true);
+    const seen = Array.from({ length: w }, () => Array(h).fill(false)), st = [[0, 0]]; seen[0][0] = true;
+    while (st.length) { const [i, j] = st[st.length - 1];
+      const n = [0, 1, 2, 3].filter(d => m.inB(i + DX[d], j + DY[d]) && !seen[i + DX[d]][j + DY[d]]);
+      if (!n.length) { st.pop(); continue; }
+      const d = n[Math.floor(rnd() * n.length)]; m.setWall(i, j, d, false); seen[i + DX[d]][j + DY[d]] = true; st.push([i + DX[d], j + DY[d]]); }
+    for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) for (const d of [0, 1])
+      if (m.inB(i + DX[d], j + DY[d]) && rnd() < loops) m.setWall(i, j, d, false);
+    if (m.goal.length === 4) { const [a, b] = m.goal[0];                     // open the inside of the 2x2 goal
+      m.setWall(a, b, 0, false); m.setWall(a, b, 1, false); m.setWall(a + 1, b + 1, 2, false); m.setWall(a + 1, b + 1, 3, false); }
+    m.setWall(0, 0, 1, true);                                              // classic start: only open to the north
+    if (m.wall(0, 0, 0)) m.setWall(0, 0, 0, false);
+    m.name = `random_${w}x${h}`; return m;
+  }
+}
+
+// ---------------------------------------------------------------- mazes: repo + saved on this phone
+let mazeList = {};   // label -> () => Promise<Maze>
+function savedMazes() { try { return JSON.parse(localStorage.getItem("mm_mazes") || "{}"); } catch (e) { return {}; } }
+function storeMazes(o) { try { localStorage.setItem("mm_mazes", JSON.stringify(o)); } catch (e) { toast("Couldn't save on this phone"); } }
+async function loadMazeList(select) {
+  mazeList = {};
+  mazeList["Random 16×16 (new each time)"] = async () => Maze.random(16, 16);
+  for (const [n, d] of Object.entries(savedMazes())) mazeList["📱 " + n] = async () => Maze.from(d);
+  let repoNames = [];
+  try { const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${MAZE_DIR}?ref=${BRANCH}`);
+        if (r.ok) repoNames = (await r.json()).filter(f => f.name.endsWith(".json")).map(f => f.name);
+        localStorage.setItem("mm_repo_mazes", JSON.stringify(repoNames)); }
+  catch (e) { try { repoNames = JSON.parse(localStorage.getItem("mm_repo_mazes") || "[]"); } catch (e2) {} }
+  for (const n of repoNames) mazeList[n] = async () => {
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${MAZE_DIR}/${encodeURIComponent(n)}`);
+    if (!r.ok) throw new Error("download failed"); return Maze.from(await r.json()); };
+  const sel = $("mzSel"), keep = select || sel.value || localStorage.getItem("mm_maze");
+  sel.innerHTML = Object.keys(mazeList).map(k => `<option>${k.replace(/</g, "&lt;")}</option>`).join("");
+  const pref = keep && mazeList[keep] ? keep : (mazeList["example_16x16.json"] ? "example_16x16.json" : Object.keys(mazeList)[0]);
+  sel.value = pref; await pickMaze();
+}
+$("mzSel").onchange = () => pickMaze();
+async function pickMaze() {
+  const k = $("mzSel").value; try { localStorage.setItem("mm_maze", k); } catch (e) {}
+  try { maze = await mazeList[k](); } catch (e) { toast("Couldn't load that maze (offline?)"); maze = Maze.random(16, 16); }
+  resetMouse();
+}
+
+// ---------------------------------------------------------------- the simulated mouse
+let maze = Maze.random(16, 16), mouse, playSpeed = 4, anim = null;
+function resetMouse() {
+  cancelAnim();
+  const m = maze;
+  mouse = { x: m.start[0], y: m.start[1], h: Math.max(0, DIRC.indexOf(m.startDir)), wall: [], seen: [], visits: [], dist: null,
+            px: m.start[0], py: m.start[1], ang: Math.max(0, DIRC.indexOf(m.startDir)) * 90, cells: 0, t: 0, explored: false, route: null, trail: [] };
+  for (let i = 0; i < m.w; i++) { mouse.wall.push(Array(m.h).fill(0)); mouse.seen.push(Array(m.h).fill(0)); mouse.visits.push(Array(m.h).fill(0)); }
+  for (let i = 0; i < m.w; i++) { know(i, 0, 2, true); know(i, m.h - 1, 0, true); }       // the outside border is always there
+  for (let j = 0; j < m.h; j++) { know(0, j, 3, true); know(m.w - 1, j, 1, true); }
+  $("bRun").disabled = true; setState("ready"); stats(); drawMaze();
+}
+function know(i, j, d, on) {
+  const ni = i + DX[d], nj = j + DY[d], b = 1 << d, ob = 1 << ((d + 2) & 3);
+  mouse.seen[i][j] |= b; if (on) mouse.wall[i][j] |= b; else mouse.wall[i][j] &= ~b;
+  if (maze.inB(ni, nj)) { mouse.seen[ni][nj] |= ob; if (on) mouse.wall[ni][nj] |= ob; else mouse.wall[ni][nj] &= ~ob; }
+}
+function sense() { for (const d of [mouse.h, (mouse.h + 3) & 3, (mouse.h + 1) & 3]) know(mouse.x, mouse.y, d, maze.wall(mouse.x, mouse.y, d)); }
+const kWall = (i, j, d) => (mouse.wall[i][j] >> d) & 1, kSeen = (i, j, d) => (mouse.seen[i][j] >> d) & 1;
+function flood(targets, knownOnly) {     // distance in cells to the nearest target; unseen walls = open (or closed if knownOnly)
+  const W = maze.w, H = maze.h, D = Array.from({ length: W }, () => Array(H).fill(1e9)), q = [];
+  for (const [i, j] of targets) { D[i][j] = 0; q.push([i, j]); }
+  for (let k = 0; k < q.length; k++) { const [i, j] = q[k];
+    for (let d = 0; d < 4; d++) { if (kWall(i, j, d) || (knownOnly && !kSeen(i, j, d))) continue;
+      const a = i + DX[d], b = j + DY[d]; if (!maze.inB(a, b) || D[a][b] <= D[i][j] + 1) continue; D[a][b] = D[i][j] + 1; q.push([a, b]); } }
+  return D;
+}
+function chooseDir(toGoal) {
+  const alg = $("algSel").value, x = mouse.x, y = mouse.y, h = mouse.h;
+  const targets = toGoal ? maze.goal : [maze.start];
+  mouse.dist = flood(targets, false);
+  const open = d => !kWall(x, y, d) && maze.inB(x + DX[d], y + DY[d]);
+  if (toGoal && (alg === "left" || alg === "right")) {
+    const order = alg === "left" ? [(h + 3) & 3, h, (h + 1) & 3, (h + 2) & 3] : [(h + 1) & 3, h, (h + 3) & 3, (h + 2) & 3];
+    return order.find(open) ?? -1;
+  }
+  if (toGoal && alg === "random") {
+    for (let d = 0; d < 4; d++) if (open(d) && maze.isGoal(x + DX[d], y + DY[d])) return d;
+    mouse.visits[x][y]++;
+    let best = 1e9, pick = [];
+    for (const pass of [0, 1]) { if (pick.length) break;
+      for (let d = 0; d < 4; d++) { if (!open(d) || (pass === 0 && d === ((h + 2) & 3))) continue;
+        const v = mouse.visits[x + DX[d]][y + DY[d]]; if (v < best) { best = v; pick = []; } if (v === best) pick.push(d); } }
+    return pick.length ? pick[Math.floor(Math.random() * pick.length)] : -1;
+  }
+  const D = mouse.dist; if (D[x][y] >= 1e9) return -1;
+  let bestD = -1, bv = 1e9;
+  for (const d of [h, (h + 3) & 3, (h + 1) & 3, (h + 2) & 3]) if (open(d)) { const v = D[x + DX[d]][y + DY[d]]; if (v < bv) { bv = v; bestD = d; } }
+  return bestD;
+}
+const isTarget = (toGoal, i, j) => toGoal ? maze.isGoal(i, j) : (i === maze.start[0] && j === maze.start[1]);
+
+// one step = turn (if needed) then drive one cell, animated in mouse time
+function cancelAnim() { if (anim) { cancelAnimationFrame(anim.raf); anim = null; } $("bSearch").textContent = "▶ Search"; }
+function animate(segs, done) {     // segs: [{x0,y0,x1,y1,a0,a1,dur}]
+  let k = 0, t0 = null;
+  const step = ts => {
+    if (!anim) return;
+    if (t0 === null) t0 = ts;
+    let s = segs[k], f = Math.min(1, (ts - t0) / 1000 * playSpeed / s.dur);
+    mouse.px = s.x0 + (s.x1 - s.x0) * f; mouse.py = s.y0 + (s.y1 - s.y0) * f; mouse.ang = s.a0 + (s.a1 - s.a0) * f;
+    if (f >= 1) { mouse.t += s.dur; if (s.cell) { mouse.cells++; mouse.trail.push([s.x1, s.y1]); } k++; t0 = ts; stats();
+      if (k >= segs.length) { drawMaze(); anim.raf = requestAnimationFrame(() => done()); return; } }
+    drawMaze(); anim.raf = requestAnimationFrame(step);
+  };
+  anim.raf = requestAnimationFrame(step);
+}
+function turnSeg(from, to, vTurn) {
+  let diff = ((to - from + 6) % 4) - 2; if (diff === -2) diff = 2;
+  const a0 = mouse.ang, a1 = a0 + diff * 90;
+  return { x0: mouse.x, y0: mouse.y, x1: mouse.x, y1: mouse.y, a0, a1, dur: Math.abs(diff) * Math.PI * 82 / 4 / vTurn };   // each wheel rolls π·track/4 per 90°
+}
+function searchRun() {
+  if (anim) { cancelAnim(); setState("paused"); return; }
+  if (mouse.explored) resetMouse();
+  anim = {}; $("bSearch").textContent = "❚❚ Pause";
+  let toGoal = !mouse.backHome && !mouse.atGoal, steps = 0;
+  const v = Math.max(20, +$("vSearch").value || 100), cellT = maze.cell / v;
+  setState(toGoal ? "searching" : "going home");
+  const next = () => {
+    if (!anim) return;
+    sense();
+    if (isTarget(toGoal, mouse.x, mouse.y)) {
+      if (toGoal) { mouse.atGoal = true; toGoal = false; setState("going home"); toast("Goal reached! Heading back to the start…"); }
+      else { mouse.explored = true; mouse.backHome = true; cancelAnim(); setState("explored");
+             mouse.route = speedRoute(); $("bRun").disabled = !mouse.route; drawMaze();
+             toast(mouse.route ? `Map done. Best route: ${mouse.route.length - 1} cells - try the speed run` : "No route through known walls"); return; }
+    }
+    if (++steps > maze.w * maze.h * 12) { cancelAnim(); setState("gave up"); toast("Gave up - this algorithm can't reach the goal in this maze"); return; }
+    const d = chooseDir(toGoal);
+    if (d < 0) { cancelAnim(); setState("stuck"); toast("No way to the target"); return; }
+    const segs = [];
+    if (d !== mouse.h) { const ts = turnSeg(mouse.h, d, v); segs.push(ts); mouse.ang = ts.a1; }
+    const nx = mouse.x + DX[d], ny = mouse.y + DY[d];
+    segs.push({ x0: mouse.x, y0: mouse.y, x1: nx, y1: ny, a0: mouse.ang, a1: mouse.ang, dur: cellT, cell: true });
+    if (segs.length > 1) mouse.ang = segs[0].a0;
+    mouse.h = d;
+    animate(segs, () => { mouse.x = nx; mouse.y = ny; next(); });
+  };
+  next();
+}
+function speedRoute() {    // fewest cells using only walls the mouse has SEEN open
+  const D = flood(maze.goal, true); let x = maze.start[0], y = maze.start[1]; if (D[x][y] >= 1e9) return null;
+  const path = [[x, y]];
+  while (D[x][y] > 0) { let nd = -1; for (let d = 0; d < 4; d++) { if (kWall(x, y, d) || !kSeen(x, y, d)) continue;
+      const a = x + DX[d], b = y + DY[d]; if (maze.inB(a, b) && D[a][b] === D[x][y] - 1) { nd = d; break; } }
+    if (nd < 0) return null; x += DX[nd]; y += DY[nd]; path.push([x, y]); }
+  return path;
+}
+function speedRun() {
+  if (!mouse.route) return; cancelAnim(); anim = {};
+  const v = Math.max(50, +$("vRun").value || 400), r = mouse.route;
+  mouse.x = maze.start[0]; mouse.y = maze.start[1]; mouse.h = Math.max(0, DIRC.indexOf(maze.startDir)); mouse.ang = mouse.h * 90;
+  mouse.px = mouse.x; mouse.py = mouse.y; mouse.t = 0; mouse.cells = 0; mouse.trail = [];
+  const segs = []; let h = mouse.h, ang = mouse.ang, k = 0;
+  while (k < r.length - 1) {
+    const d = [0, 1, 2, 3].find(dd => r[k][0] + DX[dd] === r[k + 1][0] && r[k][1] + DY[dd] === r[k + 1][1]);
+    if (d !== h) { let diff = ((d - h + 6) % 4) - 2; if (diff === -2) diff = 2; segs.push({ x0: r[k][0], y0: r[k][1], x1: r[k][0], y1: r[k][1], a0: ang, a1: ang + diff * 90, dur: Math.abs(diff) * 0.18 }); ang += diff * 90; h = d; }
+    let n = 0; while (k + n < r.length - 1 && r[k + n][0] + DX[d] === r[k + n + 1][0] && r[k + n][1] + DY[d] === r[k + n + 1][1]) n++;
+    const len = n * maze.cell / 1000, accel = 2.0, vmax = v / 1000;            // trapezoid: 2 m/s² accel
+    const ta = vmax / accel, da = accel * ta * ta; const tt = len > da ? 2 * ta + (len - da) / vmax : 2 * Math.sqrt(len / accel);
+    for (let s = 0; s < n; s++) segs.push({ x0: r[k + s][0], y0: r[k + s][1], x1: r[k + s + 1][0], y1: r[k + s + 1][1], a0: ang, a1: ang, dur: tt / n, cell: true });
+    k += n;
+  }
+  setState("speed run"); $("bSearch").textContent = "❚❚ Stop";
+  animate(segs, () => { const e = r[r.length - 1]; mouse.x = e[0]; mouse.y = e[1]; anim = null; $("bSearch").textContent = "▶ Search";
+    setState("done"); toast(`Speed run: ${mouse.t.toFixed(2)} s for ${r.length - 1} cells`); drawMaze(); });
+}
+function setState(s) { $("stState").textContent = s; }
+function stats() { $("stCells").textContent = mouse.cells; $("stTime").textContent = mouse.t.toFixed(1) + " s"; }
+$("bSearch").onclick = () => { if (anim && $("stState").textContent === "speed run") { cancelAnim(); setState("stopped"); return; } searchRun(); };
+$("bRun").onclick = speedRun;
+$("bReset").onclick = () => { if ($("mzSel").value.startsWith("Random")) pickMaze(); else resetMouse(); };
+$("chkNums").onchange = $("chkReal").onchange = () => drawMaze();
+$("spdSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; playSpeed = +b.dataset.v;
+  $("spdSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+
+// ---------------------------------------------------------------- drawing
+function fitCanvas(cv, aspect) {
+  const w = cv.clientWidth || cv.parentElement.clientWidth, dpr = window.devicePixelRatio || 1, h = Math.round(w * aspect);
+  cv.style.height = h + "px"; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [g, w, h];
+}
+function mazeGeom(m, w, h) { const pad = 14, s = Math.min((w - 2 * pad) / m.w, (h - 2 * pad) / m.h), ox = (w - s * m.w) / 2, oy = (h - s * m.h) / 2;
+  return { s, X: i => ox + i * s, Y: j => oy + (m.h - j) * s }; }
+function drawGrid(g, m, G, w, h) {
+  g.fillStyle = "#0f172a"; g.fillRect(0, 0, w, h);
+  for (const [i, j] of m.goal) { g.fillStyle = "rgba(34,197,94,.35)"; g.fillRect(G.X(i), G.Y(j + 1), G.s, G.s); }
+  g.fillStyle = "rgba(255,255,255,.18)";
+  for (let i = 0; i <= m.w; i++) for (let j = 0; j <= m.h; j++) g.fillRect(G.X(i) - 1.5, G.Y(j) - 1.5, 3, 3);
+}
+function line(g, x0, y0, x1, y1, c, wdt) { g.strokeStyle = c; g.lineWidth = wdt; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+function drawMaze() {
+  const cv = $("mzCv"); if (!cv.offsetParent) return;
+  const m = maze, [g, w, h] = fitCanvas(cv, Math.min(1.25, m.h / m.w)), G = mazeGeom(m, w, h), real = $("chkReal").checked;
+  drawGrid(g, m, G, w, h);
+  const lw = Math.max(2, G.s * 0.09);
+  if (mouse.trail.length) { g.fillStyle = "rgba(56,189,248,.13)"; for (const [i, j] of mouse.trail) g.fillRect(G.X(i), G.Y(j + 1), G.s, G.s); }
+  if ($("chkNums").checked && mouse.dist && G.s > 14) { g.fillStyle = "rgba(255,255,255,.55)"; g.font = `${Math.min(13, G.s * .38)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    for (let i = 0; i < m.w; i++) for (let j = 0; j < m.h; j++) { const v = mouse.dist[i][j]; if (v < 1e9) g.fillText(v, G.X(i + .5), G.Y(j + .5)); } }
+  for (const k of m.hw) { const [i, j] = k.split(",").map(Number); const c = j < m.h ? j : j - 1, d = j < m.h ? 2 : 0;
+    const known = m.inB(i, c) && kSeen(i, c, d); if (known || real) line(g, G.X(i), G.Y(j), G.X(i + 1), G.Y(j), known ? "#ef4444" : "rgba(148,163,184,.55)", known ? lw : lw * .55); }
+  for (const k of m.vw) { const [i, j] = k.split(",").map(Number); const c = i < m.w ? i : i - 1, d = i < m.w ? 3 : 1;
+    const known = m.inB(c, j) && kSeen(c, j, d); if (known || real) line(g, G.X(i), G.Y(j), G.X(i), G.Y(j + 1), known ? "#ef4444" : "rgba(148,163,184,.55)", known ? lw : lw * .55); }
+  if (mouse.route) { g.strokeStyle = "#f59e0b"; g.lineWidth = Math.max(2, G.s * .12); g.lineJoin = "round"; g.setLineDash([G.s * .25, G.s * .18]); g.beginPath();
+    mouse.route.forEach(([i, j], n) => n ? g.lineTo(G.X(i + .5), G.Y(j + .5)) : g.moveTo(G.X(i + .5), G.Y(j + .5))); g.stroke(); g.setLineDash([]); }
+  g.fillStyle = "#38bdf8"; g.font = `bold ${Math.min(12, G.s * .35)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  if (G.s > 16) g.fillText("S", G.X(m.start[0] + .5), G.Y(m.start[1] + .12));
+  drawBot(g, G.X(mouse.px + .5), G.Y(mouse.py + .5), mouse.ang, G.s / m.cell, "#e5e7eb");
+}
+function drawBot(g, cx, cy, angDeg, k, col) {     // the real mouse outline, to scale (k = px per mm)
+  g.save(); g.translate(cx, cy); g.rotate(angDeg * Math.PI / 180);
+  const hw = BOT.W / 2 * k, f = BOT.front * k, b = BOT.back * k, r = Math.min(hw, (f - b) / 4) * .5;
+  g.fillStyle = col; g.strokeStyle = "#0f172a"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(-hw, -b); g.lineTo(-hw, -f + r * 2); g.quadraticCurveTo(-hw, -f, -hw + r * 2, -f); g.lineTo(hw - r * 2, -f);
+  g.quadraticCurveTo(hw, -f, hw, -f + r * 2); g.lineTo(hw, -b); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#111827"; g.fillRect(-hw - 2 * k, -6 * k * 3, 7 * k, 36 * k); g.fillRect(hw - 5 * k, -6 * k * 3, 7 * k, 36 * k);   // wheels
+  g.fillStyle = "#0ea5e9"; g.beginPath(); g.moveTo(0, -f + 3 * k); g.lineTo(-hw * .45, -f * .35); g.lineTo(hw * .45, -f * .35); g.closePath(); g.fill();
+  g.restore();
+}
+
+// ---------------------------------------------------------------- builder
+let bm = Maze.random(16, 16, 0.08), tool = "wall";
+function drawBuilder() {
+  const cv = $("bCv"); if (!cv.offsetParent) return;
+  const m = bm, [g, w, h] = fitCanvas(cv, Math.min(1.25, m.h / m.w)), G = mazeGeom(m, w, h);
+  drawGrid(g, m, G, w, h);
+  const lw = Math.max(2, G.s * .1);
+  for (const k of m.hw) { const [i, j] = k.split(",").map(Number); line(g, G.X(i), G.Y(j), G.X(i + 1), G.Y(j), "#ef4444", lw); }
+  for (const k of m.vw) { const [i, j] = k.split(",").map(Number); line(g, G.X(i), G.Y(j), G.X(i), G.Y(j + 1), "#ef4444", lw); }
+  g.fillStyle = "rgba(56,189,248,.45)"; g.fillRect(G.X(m.start[0]), G.Y(m.start[1] + 1), G.s, G.s);
+  drawBot(g, G.X(m.start[0] + .5), G.Y(m.start[1] + .5), Math.max(0, DIRC.indexOf(m.startDir)) * 90, G.s / m.cell, "#e5e7eb");
+  const walls = m.hw.size + m.vw.size - 2 * (m.w + m.h);
+  $("bInfo").textContent = `${m.w} × ${m.h} cells · ${(m.w * m.cell / 1000).toFixed(2)} × ${(m.h * m.cell / 1000).toFixed(2)} m · ${walls} inside walls · ` +
+    `start (${m.start}) facing ${m.startDir} · ${m.goal.length} goal cell(s)`;
+}
+$("bCv").addEventListener("pointerdown", e => {
+  const cv = $("bCv"), rect = cv.getBoundingClientRect(), m = bm, G = mazeGeom(m, rect.width, rect.height);
+  const px = e.clientX - rect.left, py = e.clientY - rect.top, fx = (px - G.X(0)) / G.s, fy = m.h - (py - G.Y(m.h)) / G.s;
+  const ci = Math.floor(fx), cj = Math.floor(fy);
+  if (tool === "wall") {
+    const ri = Math.round(fx), rj = Math.round(fy), dx = Math.abs(fx - ri), dy = Math.abs(fy - rj);
+    if (dy < dx) { if (ri < 0 || rj <= 0 || rj >= m.h || ci < 0 || ci >= m.w) return; const k = ci + "," + rj; m.hw.has(k) ? m.hw.delete(k) : m.hw.add(k); }
+    else { if (ri <= 0 || ri >= m.w || cj < 0 || cj >= m.h) return; const k = ri + "," + cj; m.vw.has(k) ? m.vw.delete(k) : m.vw.add(k); }
+  } else if (m.inB(ci, cj)) {
+    if (tool === "start") { if (m.start[0] === ci && m.start[1] === cj) m.startDir = DIRC[(DIRC.indexOf(m.startDir) + 1) % 4]; else m.start = [ci, cj]; }
+    else { const n = m.goal.findIndex(q => q[0] === ci && q[1] === cj); n >= 0 ? m.goal.splice(n, 1) : m.goal.push([ci, cj]); }
+  }
+  if (navigator.vibrate) navigator.vibrate(8);
+  drawBuilder();
+});
+$("toolSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; tool = b.dataset.v;
+  $("toolSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  toast(tool === "start" ? "Tap a cell for the start; tap it again to turn the mouse" : tool === "goal" ? "Tap cells to add/remove goal cells" : "Tap a line to add/remove a wall"); };
+function newBM(kind) {
+  const W = Math.max(2, Math.min(32, +$("bW").value || 16)), H = Math.max(2, Math.min(32, +$("bH").value || 16));
+  bm = kind === "random" ? Maze.random(W, H) : new Maze(W, H);
+  if (kind !== "random") bm.defaultGoal();
+  if (kind === "full") for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) for (let d = 0; d < 4; d++) bm.setWall(i, j, d, true);
+  bm.name = $("bName").value.trim() || "my_maze"; drawBuilder();
+}
+$("bNewRand").onclick = () => newBM("random"); $("bNewEmpty").onclick = () => newBM("empty"); $("bNewFull").onclick = () => newBM("full");
+const cleanName = () => ($("bName").value.trim() || "my_maze").replace(/[^\w\- ]+/g, "_");
+$("bSave").onclick = async () => { bm.name = cleanName(); const o = savedMazes(); o[bm.name] = bm.toJSON(); storeMazes(o);
+  toast(`Saved "${bm.name}" on this phone`); await loadMazeList(); };
+$("bSim").onclick = async () => { bm.name = cleanName(); const o = savedMazes(); o[bm.name] = bm.toJSON(); storeMazes(o);
+  await loadMazeList("📱 " + bm.name); showPage("maze"); };
+$("bShare").onclick = async () => {
+  bm.name = cleanName(); const txt = JSON.stringify(bm.toJSON(), null, 1), file = new File([txt], bm.name + ".json", { type: "application/json" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: bm.name }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  toast("Downloaded " + file.name + " - put it in the mazes folder on the PC");
+};
+$("bLoadFile").onclick = () => $("fileIn").click();
+$("fileIn").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { bm = Maze.from(JSON.parse(await f.text())); $("bName").value = bm.name; $("bW").value = bm.w; $("bH").value = bm.h; drawBuilder(); toast("Opened " + f.name); }
+  catch (err) { toast("That isn't a maze .json"); } e.target.value = ""; };
+$("bDel").onclick = async () => { const o = savedMazes(), names = Object.keys(o);
+  if (!names.length) { toast("No mazes saved on this phone"); return; }
+  const n = prompt("Delete which saved maze?\n\n" + names.join("\n"), names[names.length - 1]); if (!n || !o[n]) return;
+  if (!confirm(`Delete "${n}" from this phone?`)) return; delete o[n]; storeMazes(o); toast("Deleted " + n); await loadMazeList(); };
+
+// ---------------------------------------------------------------- sensor & motor test over Bluetooth (Nordic UART, same as the PC app)
+const NUS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e", NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e", NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+const SNAMES = ["front", "left", "right", "left45", "right45", "rear"];
+let dev = null, rxChar = null, rxBuf = "", last = null, cfg = { thr: [120, 90, 90, 150, 150, 100],
+  mount: [[0, 69.6, 0], [-45, 38, -90], [45, 38, 90], [-33, 60, -45], [33, 60, 45], [0, -49.2, 180]] }, fake = null, sendQ = Promise.resolve();
+function logl(t) { const l = $("log"); l.textContent += t + "\n"; if (l.textContent.length > 8000) l.textContent = l.textContent.slice(-6000); l.scrollTop = l.scrollHeight; }
+function setConn(t, cls) { const p = $("connPill"); p.textContent = t; p.className = "pill " + cls; }
+(function bleCheck() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (!navigator.bluetooth) $("bleNote").innerHTML = ios
+    ? "This browser can't use Bluetooth. On iPhone, open this page in the free <b>Bluefy</b> app (App Store). Everything else works here."
+    : "This browser can't use Bluetooth. Use <b>Chrome</b> on Android (or Chrome/Edge on a laptop).";
+  else $("bleNote").textContent = "The mouse shows up as \"Micromouse\". Don't pair it in the phone's Bluetooth settings - connect here.";
+})();
+async function connect() {
+  if (dev && dev.gatt.connected) { stopFake(); try { await send("stop"); } catch (e) {} dev.gatt.disconnect(); return; }
+  if (!navigator.bluetooth) { toast("No Bluetooth in this browser - see the note"); return; }
+  try {
+    stopFake(); setConn("searching…", "dim");
+    dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [NUS] }, { namePrefix: "Micromouse" }], optionalServices: [NUS] });
+    dev.addEventListener("gattserverdisconnected", () => { setConn("disconnected", "bad"); $("bConnect").textContent = "🔗 Connect to Micromouse"; rxChar = null; logl("-- disconnected"); });
+    setConn("connecting…", "dim");
+    const srv = await dev.gatt.connect(), svc = await srv.getPrimaryService(NUS);
+    rxChar = await svc.getCharacteristic(NUS_RX);
+    const tx = await svc.getCharacteristic(NUS_TX);
+    tx.addEventListener("characteristicvaluechanged", e => feed(new TextDecoder().decode(e.target.value)));
+    await tx.startNotifications();
+    setConn("connected: " + (dev.name || "Micromouse"), "ok"); $("bConnect").textContent = "⏏ Disconnect"; logl("-- connected to " + (dev.name || "Micromouse"));
+    send("info").catch(() => {});
+  } catch (e) { setConn("not connected", "dim"); if (e.name !== "NotFoundError") { logl("Bluetooth: " + e.message); toast(e.message); } }
+}
+function send(cmd) {
+  logl("> " + cmd);
+  if (fake) { fakeCmd(cmd); return Promise.resolve(); }
+  if (!rxChar) { toast("Connect first (or Try without mouse)"); return Promise.reject(new Error("not connected")); }
+  sendQ = sendQ.then(() => rxChar.writeValue(new TextEncoder().encode(cmd + "\n"))).catch(e => logl("send failed: " + e.message));
+  return sendQ;
+}
+function feed(chunk) {
+  rxBuf += chunk; let n;
+  while ((n = rxBuf.indexOf("\n")) >= 0) { const line = rxBuf.slice(0, n).trim(); rxBuf = rxBuf.slice(n + 1); if (!line) continue;
+    if (line[0] !== "{") { logl(line); continue; }
+    let o; try { o = JSON.parse(line); } catch (e) { logl(line); continue; }
+    if (o.raw) { last = o; showData(); }
+    else if (o.cfg) { cfg = Object.assign(cfg, o.cfg); }
+    else if (o.msg) { logl("mouse: " + o.msg); turnMsg(String(o.msg)); }
+  }
+  if (rxBuf.length > 4000) rxBuf = "";
+}
+function turnMsg(m) {
+  const t = m.match(/turn (-?\d+) deg done: .*= ([\d.]+) deg by the encoders, overshoot (-?[\d.]+)/);
+  if (t) { $("turnRes").innerHTML = `<b style="font-size:17px;color:var(--test)">${Math.abs(+t[1])}° → ${t[2]}°</b> (${(+t[3] >= 0 ? "+" : "") + (+t[3]).toFixed(1)}°) by the encoders`; }
+}
+function showData() {
+  const o = last;
+  $("sensBox").innerHTML = SNAMES.map((n, i) => `<div class="${o.wall && o.wall[i] === "1" ? "wall" : ""}"><span>${n}</span><b>${o.st && o.st[i] ? "–" : o.mm[i]}</b> mm</div>`).join("");
+  $("tEnc").textContent = `${o.encL} / ${o.encR}`;
+  $("tSpd").textContent = `${Math.round(o.spdL)} / ${Math.round(o.spdR)}`;
+  $("tBat").textContent = o.vbat != null ? (+o.vbat).toFixed(2) : "–";
+  $("btnBox").innerHTML = "Buttons " + [...(o.btn || "00000000")].map((b, i) => `<span class="${b === "1" ? "on" : ""}">S${i + 1}</span>`).join("");
+  drawTest();
+}
+function drawTest() {
+  const cv = $("tCv"); if (!cv.offsetParent) return;
+  const [g, w, h] = fitCanvas(cv, 0.8), k = Math.min(w, h) / 560, cx = w / 2, cy = h * .56;
+  g.fillStyle = "#0f172a"; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "rgba(255,255,255,.06)"; g.lineWidth = 1;
+  for (let r = 100; r <= 300; r += 100) { g.beginPath(); g.arc(cx, cy, r * k, 0, 7); g.stroke(); }
+  g.fillStyle = "rgba(255,255,255,.35)"; g.font = "10px sans-serif"; g.fillText("100 mm", cx + 100 * k + 3, cy - 3); g.fillText("300 mm", cx + 300 * k + 3, cy - 3);
+  for (let i = 0; i < 6; i++) {
+    const [mx, my, ma] = cfg.mount[i] || [0, 0, 0], a = ma * Math.PI / 180, sx = cx + mx * k, sy = cy - my * k;
+    const ok = last && !(last.st && last.st[i]), d = last ? Math.min(400, last.mm[i]) : 0, wall = last && last.wall && last.wall[i] === "1";
+    if (ok) { const ex = sx + Math.sin(a) * d * k, ey = sy - Math.cos(a) * d * k;
+      line(g, sx, sy, ex, ey, wall ? "#22c55e" : "#38bdf8", 3);
+      if (wall) line(g, ex - Math.cos(a) * 26 * k, ey - Math.sin(a) * 26 * k, ex + Math.cos(a) * 26 * k, ey + Math.sin(a) * 26 * k, "#ef4444", 4);
+      g.fillStyle = "#e2e8f0"; g.font = "bold 12px sans-serif"; g.textAlign = "center"; g.fillText(last.mm[i], ex + Math.sin(a) * 14, ey - Math.cos(a) * 14 + 4); }
+  }
+  drawBot(g, cx, cy, 0, k, "#e5e7eb");
+  if (!last) { g.fillStyle = "#94a3b8"; g.font = "13px sans-serif"; g.textAlign = "center"; g.fillText("Connect to see the six sensors", cx, 22); }
+}
+$("bConnect").onclick = connect;
+$("duty").oninput = () => $("dutyV").textContent = $("duty").value + "%";
+document.querySelectorAll("button.hold").forEach(b => {
+  const go = e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); const d = +$("duty").value; send(`motor ${b.dataset.l * d} ${b.dataset.r * d}`).catch(() => {}); if (navigator.vibrate) navigator.vibrate(10); };
+  const stop = e => { e.preventDefault(); send("stop").catch(() => {}); };
+  b.addEventListener("pointerdown", go); b.addEventListener("pointerup", stop); b.addEventListener("pointercancel", stop);
+  b.addEventListener("contextmenu", e => e.preventDefault());
+});
+$("bStop").onclick = () => send("stop").catch(() => {});
+$("bFan").onclick = () => send("fan 40").catch(() => {});
+$("bZero").onclick = () => send("zero").catch(() => {});
+document.querySelectorAll("button[data-t]").forEach(b => b.onclick = () => { $("turnRes").textContent = "turning…"; send(`turn ${b.dataset.t} ${$("duty").value}`).catch(() => {}); });
+
+// "Try without mouse": a fake mouse sitting in a cell, wiggling, with working motors / turn test
+function stopFake() { if (fake) { clearInterval(fake.iv); fake = null; $("bFake").textContent = "Try without mouse"; if (!(dev && dev.gatt.connected)) setConn("not connected", "dim"); } }
+$("bFake").onclick = () => {
+  if (fake) { stopFake(); return; }
+  if (dev && dev.gatt.connected) { toast("Disconnect the mouse first"); return; }
+  fake = { duty: [0, 0, 0], enc: [0, 0], spd: [0, 0], t: 0, until: 0, turn: null, hd: 0 };
+  setConn("fake mouse", "ok"); $("bFake").textContent = "Stop fake mouse"; logl("-- fake mouse (no Bluetooth)");
+  const MMC = Math.PI * 36 / 2800;
+  fake.iv = setInterval(() => {
+    const f = fake; f.t += 50; const now = f.t;
+    if (f.until && now > f.until) { f.duty = [0, 0, 0]; f.until = 0; }
+    for (let s = 0; s < 2; s++) { const tgt = f.duty[s] / 100 * 480; f.spd[s] += (tgt - f.spd[s]) * 0.35; f.enc[s] += f.spd[s] * 0.05 / MMC; }
+    f.hd += (f.spd[0] - f.spd[1]) * 0.05 / 82 * 180 / Math.PI;
+    if (f.turn) { const T = f.turn, done = (Math.abs(f.enc[0] - T.sl) + Math.abs(f.enc[1] - T.sr)) / 2;
+      if (T.st === 1 && done + Math.abs(f.spd[0]) / MMC * 0.14 >= T.target) { f.duty[0] = f.duty[1] = 0; T.st = 2; T.ts = now; }
+      else if (T.st === 1 && done > T.target * .75) { const sl = Math.max(12, T.duty >> 1); f.duty[0] = T.sg * sl; f.duty[1] = -T.sg * sl; }
+      else if (T.st === 2 && now - T.ts > 400) { const dl = Math.round(f.enc[0] - T.sl), dr = Math.round(f.enc[1] - T.sr), ang = (Math.abs(dl) + Math.abs(dr)) / 2 * MMC * 360 / (Math.PI * 82);
+        const m = `turn ${T.deg} deg done: L ${dl >= 0 ? "+" : ""}${dl} R ${dr >= 0 ? "+" : ""}${dr} counts (target ${T.target}) = ${ang.toFixed(1)} deg by the encoders, overshoot ${(ang - Math.abs(T.deg)).toFixed(1)} deg`;
+        logl("mouse: " + m); turnMsg(m); f.turn = null; } }
+    const base = [90, 89, 91, 127, 127, 140], a = f.hd * Math.PI / 180, mm = base.map((b, i) => Math.round(b * (1 + 0.25 * Math.sin(a + i)) + (Math.random() * 4 - 2)));
+    last = { t: now, raw: mm, mm, wall: mm.map((v, i) => v < cfg.thr[i] ? "1" : "0").join(""), st: [0, 0, 0, 0, 0, 0], encL: Math.round(f.enc[0]), encR: Math.round(f.enc[1]),
+             spdL: f.spd[0], spdR: f.spd[1], duty: f.duty, vbat: 7.9 - now / 3.6e6, btn: "00000000" };
+    showData();
+  }, 50);
+};
+function fakeCmd(c) {
+  const f = fake, p = c.trim().split(/\s+/);
+  if (p[0] === "motor") { f.duty[0] = +p[1] || 0; f.duty[1] = +p[2] || 0; f.until = f.t + 5000; f.turn = null; }
+  else if (p[0] === "fan") { f.duty[2] = +p[1] || 0; f.until = f.t + 5000; logl("mouse: fan " + f.duty[2] + "%"); }
+  else if (p[0] === "stop") { f.duty = [0, 0, 0]; f.turn = null; logl("mouse: motors and fan stopped"); }
+  else if (p[0] === "zero") { f.enc = [0, 0]; logl("mouse: encoders zeroed"); }
+  else if (p[0] === "turn") { const deg = Math.max(-720, Math.min(720, +p[1] || 90)), duty = Math.max(10, Math.min(100, +p[2] || 30)), sg = deg > 0 ? 1 : -1;
+    const target = Math.round(Math.PI * 82 * Math.abs(deg) / 360 / (Math.PI * 36 / 2800));
+    f.turn = { deg, duty, sg, sl: f.enc[0], sr: f.enc[1], target, st: 1 }; f.duty[0] = sg * duty; f.duty[1] = -sg * duty; f.until = f.t + 5000;
+    logl(`mouse: turning ${Math.abs(deg)} deg ${deg > 0 ? "right" : "left"} at ${duty}%: target ${target} counts per wheel`); }
+}
+
+// ---------------------------------------------------------------- encoder calculator
+function encCalc() {
+  const ppr = +$("ePPR").value, x = +$("eX").value, gr = +$("eG").value, d = +$("eD").value, tr = +$("eT").value, cell = +$("eC").value;
+  const cpm = ppr * x, cpw = cpm * gr, circ = Math.PI * d, mmc = circ / cpw, f = (v, n = 0) => isFinite(v) ? v.toLocaleString(undefined, { maximumFractionDigits: n }) : "–";
+  const rows = [["Counts per motor turn", f(cpm), `${ppr} × ${x}`], ["Counts per wheel turn", f(cpw), `× ${gr} gearbox`], ["Wheel circumference", f(circ, 1) + " mm", `π × ${d}`],
+    ["mm per count", f(mmc, 4) + " mm", ""], ["Counts per mm", f(1 / mmc, 2), ""], ["Counts per cell", f(cell / mmc), `${cell} mm`],
+    ["Counts per wheel, 90° spin", f(Math.PI * tr / 4 / mmc), `π × ${tr} ÷ 4`], ["Counts per wheel, 180° spin", f(Math.PI * tr / 2 / mmc), ""],
+    ["Speed at 1000 counts/s", f(1000 * mmc, 1) + " mm/s", ""]];
+  $("eRes").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+}
+document.querySelectorAll("#p-enc input").forEach(i => i.oninput = encCalc);
+
+// ---------------------------------------------------------------- start
+window.addEventListener("resize", () => { drawMaze(); drawBuilder(); drawTest(); });
+encCalc(); resetMouse();
+let startPage = "maze"; try { startPage = localStorage.getItem("mm_page") || "maze"; } catch (e) {}
+showPage(PAGES[startPage] ? startPage : "maze");
+loadMazeList();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
