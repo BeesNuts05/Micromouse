@@ -11,7 +11,7 @@ $Exe  = Join-Path $F 'Micromouse Control Center.exe'
 $Ico  = Join-Path $F 'app\micromouse.ico'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 try { (Get-Item -LiteralPath $F -Force).Attributes = 'Directory, Hidden' } catch {}
-foreach ($h in '.gitignore', '.git') { $hp = Join-Path $Root $h; if (Test-Path -LiteralPath $hp) { try { $i = Get-Item -LiteralPath $hp -Force; $i.Attributes = $i.Attributes -bor [IO.FileAttributes]::Hidden } catch {} } }
+foreach ($h in '.gitignore', '.git', '.github', 'README.md', 'docs') { $hp = Join-Path $Root $h; if (Test-Path -LiteralPath $hp) { try { $i = Get-Item -LiteralPath $hp -Force; $i.Attributes = $i.Attributes -bor [IO.FileAttributes]::Hidden } catch {} } }
 function Say($t) { Write-Host "  $t" }
 
 # ------------------------------------------------------------------ 1. updates

@@ -21,7 +21,7 @@ To release an update, push to `main`.
 
 ## What's inside
 
-- `Micromouse.bat` - the only thing you need to click (it hides the `files` folder the first time)
+- `Micromouse.bat` - the only thing you need to click (it hides `files` and `.github` the first time)
 - `files/app` - the Control Center app
 - `files/maze_simulator` - maze simulator, maze files, and the firmware simulator (runs the real `.ino` on a fake ESP32-S3)
 - `files/maze_simulator/mazesim/firmware_sim/firmware/micromouse` - the maze firmware (flash this to the mouse)
