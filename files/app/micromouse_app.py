@@ -140,6 +140,13 @@ def open_in_editor(p):
 
 
 # =============================================================== checks
+def open_sac():
+    """Open Windows Security on the Smart App Control page (falls back to App & browser control)."""
+    for uri in ("windowsdefender://smartapp/", "windowsdefender://appbrowser/"):
+        try: os.startfile(uri); return
+        except OSError: pass
+
+
 def find_gxx(paths):
     try:
         spec = importlib.util.spec_from_file_location("build_sim_chk", os.path.join(paths.fw, "build_sim.py"))
@@ -432,11 +439,13 @@ class App:
         c = card(page, "First time on this computer")
         steps(c, ["Python packages (Bluetooth, USB serial) - already inside the .exe (Micromouse.bat). Running from Python instead? Click Install below once.",
                   "C++ compiler - only for the firmware simulator. Get w64devkit and unzip it to C:\\ (so C:\\w64devkit\\bin\\g++.exe exists).",
+                  "Windows 11: turn off Smart App Control, or Windows blocks the firmware simulator (it builds an unsigned program each time). Windows Security → App & browser control → Smart App Control settings → Off.",
                   "Arduino IDE + ESP32 boards - only for putting code on the real mouse. See 'Flash the mouse'."])
         br = ttk.Frame(c, style="Card.TFrame"); br.pack(fill="x", pady=(8, 0))
         if not FROZEN: ttk.Button(br, text="Install Python packages", command=self.pip_install).pack(side="left", padx=(0, 8))
         ttk.Button(br, text="Get w64devkit (compiler)", command=lambda: webbrowser.open("https://github.com/skeeto/w64devkit/releases")).pack(side="left")
         ttk.Button(br, text="Get Arduino IDE", command=lambda: webbrowser.open("https://www.arduino.cc/en/software")).pack(side="left", padx=8)
+        if os.name == "nt": ttk.Button(br, text="Open Smart App Control settings", command=open_sac).pack(side="left")
 
         c = card(page, "Folders")
         for name, path in [("MM Python", self.p.root), ("Maze firmware", self.p.mouse), ("Sensor test sketch", self.p.test), ("Mazes", self.p.mazes)]:
@@ -739,6 +748,9 @@ class App:
         ttk.Label(c, text=("✔  Found: " + gxx) if gxx else "✖  No C++ compiler found. Get w64devkit and unzip it to C:\\ (so C:\\w64devkit\\bin\\g++.exe exists).",
                   style="Ok.TLabel" if gxx else "Bad.TLabel").pack(anchor="w")
         if not gxx: ttk.Button(c, text="Get w64devkit", command=lambda: webbrowser.open("https://github.com/skeeto/w64devkit/releases")).pack(anchor="w", pady=6)
+        note(c, "Windows 11: Smart App Control must be Off, or Windows blocks the simulator with "
+                "\"An Application Control policy has blocked this file\". Windows Security → App & browser control → Smart App Control settings → Off.")
+        if os.name == "nt": ttk.Button(c, text="Open Smart App Control settings", command=open_sac).pack(anchor="w", pady=(6, 0))
 
         c = card(page, "Which code")
         sk = self.p.sketches(self.cfg.get("extra_sketches", []))
@@ -1055,6 +1067,7 @@ class App:
         c = card(page, "Troubleshooting")
         table(c, ["Problem", "Fix"], [
             ("Firmware sim: compiler not found", "Get w64devkit, unzip to C:\\ (Home → Get w64devkit)"),
+            ("Firmware sim: 'Application Control policy has blocked this file'", "Smart App Control is on. Windows Security → App & browser control → Smart App Control settings → Off"),
             ("Firmware sim freezes", "A loop that never calls millis(), delay() or reads a sensor"),
             ("Firmware sim: 'x' was not declared", "Move the function above where it's used, or add a prototype"),
             ("Firmware sim: UDP port busy", "Close the other simulator window, wait 5 s, try again"),

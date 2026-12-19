@@ -29,3 +29,4 @@ To release an update, push to `main`.
 - `files/Micromouse PC Simulation & Testing Guide (START HERE).docx` - the full guide
 
 Optional: the firmware simulator needs a C++ compiler ([w64devkit](https://github.com/skeeto/w64devkit/releases), unzipped to `C:\`).
+On Windows 11 also turn **Smart App Control** off (Windows Security → App & browser control → Smart App Control settings → Off), or Windows blocks the simulator program it builds.
