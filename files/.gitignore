@@ -1,0 +1,7 @@
+# not uploaded to GitHub
+Micromouse Control Center.exe
+.installed_version
+__pycache__/
+build/
+*.pyc
+*.bak
