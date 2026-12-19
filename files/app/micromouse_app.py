@@ -760,6 +760,7 @@ class App:
                                 "speeds, smooth turns, exploring (random_mouse adds 5 = random explorer)"),
             ("settings_drive.h", "Wheels, ×4 encoders, motor directions, driving gains, fan"),
             ("settings_sensors.h / settings_power.h", "Sensor calibration and wall distances / battery levels"),
+            ("settings_comms.h", "Bluetooth to the phone's Maze Tracker / WiFi to the PC simulator (TELEMETRY_LINK)"),
             ("solver.h · motion.h · speedrun.h", "The algorithms · driving straight and turning · the speed run")], widths=[260, 520])
         note(c, "A copy is your own version of the maze firmware; the original stays untouched. Import folder copies every .ino in a folder "
                 "(one sketch, a folder of sketches, or loose .ino files) in as your own sketches, with the .h files next to each one. "

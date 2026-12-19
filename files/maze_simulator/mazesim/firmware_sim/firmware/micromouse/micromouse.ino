@@ -44,6 +44,34 @@ static void loadMazeSetup() {
   mapClear();
 }
 
+// Maze setup sent by the phone's Maze Tracker: "setup 16 16 0 0 0 7,7;7,8;8,7;8,8"
+// (size, start cell, start direction 0 N 1 E 2 S 3 W, goal cells). Replaces settings_maze.h until reset.
+static void placeAtStart();
+static bool applyPhoneSetup(const char* line) {
+  int w, h, sx, sy, sd, used = 0;
+  if (sscanf(line, "setup %d %d %d %d %d %n", &w, &h, &sx, &sy, &sd, &used) < 5) return false;
+  if (w < 2 || h < 2 || w > MAZE_MAX || h > MAZE_MAX || sx < 0 || sy < 0 || sx >= w || sy >= h || sd < 0 || sd > 3) {
+    teleMsg("Maze setup refused: size 2-32, start inside the maze"); return false; }
+  int gx[16], gy[16], gc = 0;
+  const char* p = line + used;
+  while (*p && gc < 16) {
+    int x, y, k = 0;
+    if (sscanf(p, "%d,%d%n", &x, &y, &k) != 2) break;
+    if (x >= 0 && y >= 0 && x < w && y < h) { gx[gc] = x; gy[gc++] = y; }
+    p += k; while (*p == ';' || *p == ' ') p++;
+  }
+  if (!gc) { teleMsg("Maze setup refused: pick at least one goal cell"); return false; }
+  mazeW = w; mazeH = h; startX = sx; startY = sy; startDir = sd; goalCount = gc;
+  for (int i = 0; i < gc; i++) { goalX[i] = gx[i]; goalY[i] = gy[i]; }
+  mapClear(); mapExplored = false; ledMapReady = false; modFloodReset();
+  placeAtStart(); flood(true);
+  char m[120];
+  snprintf(m, sizeof m, "Maze set from the phone: %dx%d, start (%d,%d) facing %c, %d goal cell(s). Put the mouse at the start and press S1.",
+           w, h, sx, sy, DIR_CH[sd], gc);
+  Serial.println(m); teleMsg(m); sendMap();
+  return true;
+}
+
 static void placeAtStart() {
   cellX = startX; cellY = startY; heading = startDir;
   poseX = (cellX + 0.5f) * CELL_MM; poseY = (cellY + 0.5f) * CELL_MM; poseTh = heading * HALF_PI;
@@ -241,6 +269,11 @@ void loop() {
     Serial.printf("BATTERY FLAT %.2f V - turn the mouse off and charge it\n", battFiltered);
     while (battDead) waitMs(50);
     Serial.println("Battery OK again");
+  }
+
+  static char phoneLine[200];
+  if (teleTakeLine(phoneLine, sizeof phoneLine)) {                // the phone's Maze Tracker sent its setup
+    if (!applyPhoneSetup(phoneLine)) Serial.printf("Phone sent: %s\n", phoneLine);
   }
 
   int cmd = Serial.available() ? Serial.read() : -1;

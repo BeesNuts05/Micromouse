@@ -1,5 +1,5 @@
 // Keeps the page working with no signal: network first, the saved copy if offline.
-const C = "micromouse-v1";
+const C = "micromouse-v2";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"]))); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
