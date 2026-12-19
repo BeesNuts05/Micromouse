@@ -12,7 +12,7 @@ After that, use the desktop icon.
 
 ## On your phone
 
-Open **https://beesnuts05.github.io/Micromouse/** - maze simulator, maze builder, sensor & motor test over Bluetooth, and the encoder calculator. Tap Share → *Add to Home Screen* to use it like an app. iPhone: Bluetooth needs the free **Bluefy** browser. Android: Chrome.
+Open **https://beesnuts05.github.io/Micromouse/** - Sensor & motor test and the Maze tracker (live map from the mouse) over Bluetooth. Tap Share → *Add to Home Screen* to use it like an app. iPhone: Bluetooth needs the free **Bluefy** browser. Android: Chrome.
 
 ## Updates
 
@@ -21,7 +21,7 @@ To release an update, push to `main`.
 
 ## What's inside
 
-- `Micromouse.bat` - the only thing you need to click (it hides `files` and `.github` the first time)
+- `Micromouse.bat` - the only thing you need to click (it hides the `files` folder the first time)
 - `files/app` - the Control Center app
 - `files/maze_simulator` - maze simulator, maze files, and the firmware simulator (runs the real `.ino` on a fake ESP32-S3)
 - `files/maze_simulator/mazesim/firmware_sim/firmware/micromouse` - the maze firmware (flash this to the mouse)
