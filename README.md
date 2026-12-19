@@ -1,1 +1,27 @@
 # Micromouse
+
+ONU IEEE Micromouse: maze simulator, firmware simulator, maze builder and sensor & motor test, all in one Windows app (the Micromouse Control Center).
+
+## Get it
+
+1. Click **Code → Download ZIP** (green button above), then unzip it anywhere (for example to your Desktop).
+2. Install **Python 3.10+** from [python.org](https://www.python.org/downloads/) and tick **"Add python.exe to PATH"**.
+3. Double-click **Micromouse.bat**. The first time takes about 2 minutes: it builds the app, puts a **Micromouse** icon on your desktop, and opens it.
+
+After that, use the desktop icon.
+
+## Updates
+
+Every time it opens, the app checks this repo and installs anything new by itself. Your own `settings*.h` files, sketches and mazes are kept.
+To release an update, push to `main`.
+
+## What's inside
+
+- `Micromouse.bat` - the only thing you need to click
+- `files/app` - the Control Center app
+- `files/maze_simulator` - maze simulator, maze files, and the firmware simulator (runs the real `.ino` on a fake ESP32-S3)
+- `files/maze_simulator/mazesim/firmware_sim/firmware/micromouse` - the maze firmware (flash this to the mouse)
+- `files/sensor_test` - sensor & motor test window and its Arduino sketch
+- `files/Micromouse PC Simulation & Testing Guide (START HERE).docx` - the full guide
+
+Optional: the firmware simulator needs a C++ compiler ([w64devkit](https://github.com/skeeto/w64devkit/releases), unzipped to `C:\`).

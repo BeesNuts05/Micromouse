@@ -1,0 +1,4 @@
+# The GitHub repo that has the newest Micromouse (the MM Python folder).
+# Write it as  owner/repo  (optionally followed by the branch, default main).
+# Leave it empty to turn automatic updates off.
+BeesNuts05/Micromouse
